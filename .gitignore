@@ -1,0 +1,13 @@
+# Python cache
+__pycache__/
+*.pyc
+# Virtual envs
+.venv/
+venv/
+# IDE/system noise
+.vscode/
+.DS_Store
+Thumbs.db
+# Local generated data (adjust if you DO want these tracked)
+Data_Files/*.bak*
+Data_Files/*.xlsx
