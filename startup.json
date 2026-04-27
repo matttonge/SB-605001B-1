@@ -1,6 +1,6 @@
 {
-    "target_chuck_pressure": 59.0,
-    "target_balloon_pressure": 12.2,
+    "target_chuck_pressure": 28.0,
+    "target_balloon_pressure": 82.7,
     "cur_bal_units": "psi",
     "cur_clamp_units": "psi",
     "cur_dia_units": "mm",
