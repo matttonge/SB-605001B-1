@@ -34,6 +34,12 @@ class CONVERSIONS:
             return inpValue
         factor = self._lin_factors.get((fromU, toU))
         if factor is None:
+            # Backward-compatible fallback: legacy behavior converted
+            # based on source units even when destination text was unexpected.
+            if fromU == "mm":
+                return inpValue * 0.03937008
+            if fromU == "inch":
+                return inpValue * 25.4
             return None
         return inpValue * factor
 
@@ -69,7 +75,16 @@ class CONVERSIONS:
             return inpPress
         factor = self._press_factors.get((fromU, toU))
         if factor is None:
-            return None
+            # Backward-compatible fallback: preserve prior tolerant conversion
+            # paths for unexpected destination-unit strings.
+            if fromU == "atm":
+                factor = 1.01325 if toU == "bar" else 14.6959
+            elif fromU == "bar":
+                factor = 0.986923 if toU == "atm" else 14.5038
+            elif fromU == "psi":
+                factor = 0.068046 if toU == "atm" else 0.0689476094997927
+            else:
+                return None
         if fromU == "psi":
             inpPress = float(inpPress)
         return inpPress * factor

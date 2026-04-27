@@ -26,6 +26,11 @@ class TestConversions(unittest.TestCase):
         result = self.conv.cnvrt_press_units("14.5038", "psi", "bar")
         self.assertAlmostEqual(result, 1.0, places=3)
 
+    def test_pressure_unknown_target_is_tolerated(self):
+        # Maintains legacy behavior for unexpected destination labels.
+        result = self.conv.cnvrt_press_units(1.0, "atm", "unexpected")
+        self.assertAlmostEqual(result, 14.6959, places=4)
+
     def test_cur_bal_units_conversion(self):
         self.conv.set_cur_bal_units("psi")
         result = self.conv.to_cur_bal_units(1.0, "atm")
