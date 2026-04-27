@@ -145,14 +145,14 @@ class RcSetupPage2App:
 
         self.cur_bal_press_frm.config(text="Current Balloon Pressure ("+self.cv.get_cur_bal_units()+")")
         self.cur_dia_frm.config(text="Current Diameter ("+self.cv.get_cur_dia_units()+")")
-        self.cur_clamp_press_frm.config(text="Current Clamp Pressure ("+self.cv.get_cur_clamp_units()+")")
+        self.cur_clamp_press_frm.config(text="Current Chuck Pressure ("+self.cv.get_cur_clamp_units()+")")
         self.cur_position_frm.config(text="Current Position ("+self.cv.get_cur_pos_units()+")")
         
         self.trgt_bal_press_frm.config(text="Balloon Pressure Target ("+self.cv.get_cur_bal_units()+")")
       #  self.v_bal_target_press.set(0.0)
         self.bal_target_press_call(self.v_bal_target_press.get())
 
-        self.trgt_c_press_frm.config(text="Clamp Pressure Target ("+self.cv.get_cur_clamp_units()+")")
+        self.trgt_c_press_frm.config(text="Chuck Pressure Target ("+self.cv.get_cur_clamp_units()+")")
       #  self.v_clamp_target_press.set(0.0)
         self.clamp_target_press_call(self.v_clamp_target_press.get())
      
@@ -374,8 +374,8 @@ class RcSetupPage2App:
        
     def callback_clamp_units(self):
         self.cv.set_cur_clamp_units(self.v_clamp_units.get())
-        self.cur_clamp_press_frm.config(text="Current Clamp Pressure ("+self.cv.get_cur_clamp_units()+")")
-        self.trgt_c_press_frm.config(text="Clamp Pressure Target ("+self.cv.get_cur_clamp_units()+")")
+        self.cur_clamp_press_frm.config(text="Current Chuck Pressure ("+self.cv.get_cur_clamp_units()+")")
+        self.trgt_c_press_frm.config(text="Chuck Pressure Target ("+self.cv.get_cur_clamp_units()+")")
         self.clamp_target_press_call(self.v_clamp_target_press.get())
         
     def callback_pos_units(self):       

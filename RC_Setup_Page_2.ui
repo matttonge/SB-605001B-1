@@ -137,7 +137,7 @@
         <child>
           <object class="tk.LabelFrame" id="clamp_sw_test_frm" named="True">
             <property name="height">200</property>
-            <property name="text" translatable="yes">Clamp Solenoid Valve Test</property>
+            <property name="text" translatable="yes">Chuck Solenoid Valve Test</property>
             <property name="width">200</property>
             <layout manager="place">
               <property name="anchor">nw</property>
@@ -310,7 +310,7 @@
           <object class="tk.LabelFrame" id="cur_clamp_press_frm" named="True">
             <property name="font">{arial} 9 {}</property>
             <property name="height">200</property>
-            <property name="text" translatable="yes">  Current Clamp Pressure  (atm)  </property>
+            <property name="text" translatable="yes">  Current Chuck Pressure  (atm)  </property>
             <property name="width">200</property>
             <layout manager="place">
               <property name="anchor">nw</property>
@@ -585,7 +585,7 @@ Meter Value psi </property>
         <child>
           <object class="ttk.Labelframe" id="labelframe9">
             <property name="height">200</property>
-            <property name="text" translatable="yes">  Clamp Pressure Calibration  </property>
+            <property name="text" translatable="yes">  Chuck Pressure Calibration  </property>
             <property name="width">200</property>
             <layout manager="place">
               <property name="anchor">nw</property>
@@ -602,7 +602,7 @@ Meter Value psi </property>
           <object class="tk.LabelFrame" id="clamp_cal_frm" named="True">
             <property name="font">{arial} 9 {}</property>
             <property name="height">200</property>
-            <property name="text" translatable="yes">  Clamp Pressure Calibration </property>
+            <property name="text" translatable="yes">  Chuck Pressure Calibration </property>
             <property name="width">200</property>
             <layout manager="place">
               <property name="anchor">nw</property>
@@ -738,7 +738,7 @@ Meter Value psi </property>
           <object class="tk.LabelFrame" id="trgt_c_press_frm" named="True">
             <property name="font">{arial} 9 {}</property>
             <property name="height">200</property>
-            <property name="text" translatable="yes">  Clamp Pressure Target  (atm) </property>
+            <property name="text" translatable="yes">  Chuck Pressure Target  (atm) </property>
             <property name="width">200</property>
             <layout manager="place">
               <property name="anchor">nw</property>
@@ -812,7 +812,7 @@ Meter Value psi </property>
               <object class="tk.LabelFrame" id="clamps_frm" named="True">
                 <property name="font">{arial} 9 {}</property>
                 <property name="height">200</property>
-                <property name="text" translatable="yes">Clamps 
+                <property name="text" translatable="yes">Chucks 
 on/off </property>
                 <property name="width">200</property>
                 <layout manager="place">
@@ -929,7 +929,7 @@ on/off </property>
           <object class="tk.LabelFrame" id="clamp_press_units_frm" named="True">
             <property name="font">{arial} 9 {}</property>
             <property name="height">200</property>
-            <property name="text" translatable="yes"> Clamp Pressure Units</property>
+            <property name="text" translatable="yes"> Chuck Pressure Units</property>
             <property name="width">200</property>
             <layout manager="place">
               <property name="anchor">nw</property>
