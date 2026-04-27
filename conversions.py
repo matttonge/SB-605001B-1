@@ -11,15 +11,31 @@ class CONVERSIONS:
         self.BalUnits = "atm","bar","psi"
         self.CurClampUnits = "atm"
         self.ClampUnits = "atm","bar","psi"
+
+        # Keep conversion factors centralized to reduce duplication and
+        # make future calibration updates safer.
+        self._lin_factors = {
+            ("mm", "inch"): 0.03937008,
+            ("inch", "mm"): 25.4,
+        }
+
+        self._press_factors = {
+            ("atm", "bar"): 1.01325,
+            ("atm", "psi"): 14.6959,
+            ("bar", "atm"): 0.986923,
+            ("bar", "psi"): 14.5038,
+            ("psi", "atm"): 0.068046,
+            ("psi", "bar"): 0.0689476094997927,
+        }
     
 
     def cnvrt_lin_units(self, inpValue, fromU, toU):
         if fromU == toU:
             return inpValue
-        if fromU == "mm":
-            return inpValue * 0.03937008  # to inch 
-        if fromU == "inch":
-            return inpValue * 25.4  # to mm 
+        factor = self._lin_factors.get((fromU, toU))
+        if factor is None:
+            return None
+        return inpValue * factor
 
 
     def set_cur_dia_units(self, units):
@@ -51,21 +67,12 @@ class CONVERSIONS:
     def cnvrt_press_units(self, inpPress, fromU, toU):
         if fromU == toU:
             return inpPress
-        if fromU == "atm":
-            if(toU=="bar"):
-                return inpPress * 1.01325  # to bar 
-            else:
-                return inpPress * 14.6959  # to psi 
-        if fromU == "bar":
-            if(toU=="atm"):
-                return inpPress * 0.986923  # to atm 
-            else:
-                return inpPress * 14.5038  # to psi 
+        factor = self._press_factors.get((fromU, toU))
+        if factor is None:
+            return None
         if fromU == "psi":
-            if(toU=="atm"):
-                return float(inpPress) * 0.068046  # to atm 
-            else:
-                return float(inpPress) * 0.0689476094997927  # to bar
+            inpPress = float(inpPress)
+        return inpPress * factor
         
        
     def set_cur_bal_units(self, units):
