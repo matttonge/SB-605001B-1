@@ -388,12 +388,13 @@
               <property name="y">0</property>
             </layout>
             <child>
-              <object class="ttk.Label" id="bal_trgt_press_str_id" named="True">
-                <property name="font">{Arial} 28 {}</property>
+              <object class="tk.Entry" id="bal_trgt_press_str_id" named="True">
+                <property name="exportselection">false</property>
+                <property name="font">{Arial} 24 {}</property>
                 <property name="justify">right</property>
-                <property name="padding">0 0</property>
-                <property name="text" translatable="yes">150.0</property>
+                <property name="relief">solid</property>
                 <property name="textvariable">string:bal_trgt_press_str</property>
+                <property name="width">8</property>
                 <layout manager="place">
                   <property name="anchor">ne</property>
                   <property name="relx">0.57</property>
@@ -502,11 +503,13 @@
               </object>
             </child>
             <child>
-              <object class="ttk.Label" id="bal_cal_ref_press_str" named="True">
+              <object class="tk.Entry" id="bal_cal_ref_press_str" named="True">
+                <property name="exportselection">false</property>
                 <property name="font">{Arial} 16 {}</property>
                 <property name="justify">center</property>
-                <property name="text" translatable="yes">0.0</property>
+                <property name="relief">solid</property>
                 <property name="textvariable">string:bal_ref_press_str</property>
+                <property name="width">10</property>
                 <layout manager="place">
                   <property name="anchor">center</property>
                   <property name="relx">0.58</property>
@@ -652,11 +655,13 @@ Meter Value psi </property>
               </object>
             </child>
             <child>
-              <object class="ttk.Label" id="clamp_cal_ref_press_str" named="True">
+              <object class="tk.Entry" id="clamp_cal_ref_press_str" named="True">
+                <property name="exportselection">false</property>
                 <property name="font">{Arial} 16 {}</property>
                 <property name="justify">center</property>
-                <property name="text" translatable="yes">0.0</property>
+                <property name="relief">solid</property>
                 <property name="textvariable">string:clamp_ref_press_str</property>
+                <property name="width">10</property>
                 <layout manager="place">
                   <property name="anchor">center</property>
                   <property name="relx">0.58</property>
@@ -745,12 +750,13 @@ Meter Value psi </property>
               <property name="y">0</property>
             </layout>
             <child>
-              <object class="ttk.Label" id="clamp_trgt_press_str_id" named="True">
-                <property name="font">{Arial} 28 {}</property>
+              <object class="tk.Entry" id="clamp_trgt_press_str_id" named="True">
+                <property name="exportselection">false</property>
+                <property name="font">{Arial} 24 {}</property>
                 <property name="justify">right</property>
-                <property name="padding">0 0</property>
-                <property name="text" translatable="yes">150</property>
+                <property name="relief">solid</property>
                 <property name="textvariable">string:clamp_trgt_press_str</property>
+                <property name="width">8</property>
                 <layout manager="place">
                   <property name="anchor">ne</property>
                   <property name="relx">0.42</property>

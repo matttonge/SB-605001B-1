@@ -90,8 +90,7 @@ class RcSetupPage2App:
                                   'clamp_cal_checked',
                                   'v_clamp_ref_sldr',
                                   'clamp_ref_press_str',
-                                  'v_clamp_cal_rb'
-                                  'v_prox_left'])
+                                  'v_clamp_cal_rb'])
 
 
         self.v_bal_units = self.builder.get_variable('v_bal_units')
@@ -113,8 +112,8 @@ class RcSetupPage2App:
         
         self.v_bal_press_sol_sldr = self.builder.get_object('v_bal_press_sol_sldr')
         self.v_bal_relief_sol_sldr = self.builder.get_object('v_bal_relief_sol_sldr')
-        self.v_clamp_press_sol_sldr = self.builder.get_object('v_bal_press_sol_sldr')
-        self.v_clamp_relief_sol_sldr = self.builder.get_object('v_bal_relief_sol_sldr')
+        self.v_clamp_press_sol_sldr = self.builder.get_object('v_clamp_press_sol_sldr')
+        self.v_clamp_relief_sol_sldr = self.builder.get_object('v_clamp_relief_sol_sldr')
 
         self.bal_trgt_press_sldr = self.builder.get_object('bal_trgt_press_sldr')
         self.clamp_trgt_press_sldr = self.builder.get_object('clamp_trgt_press_sldr')
@@ -160,7 +159,9 @@ class RcSetupPage2App:
         self.setup_ttk_styles()
         
         builder.connect_callbacks(self)
-        
+
+        self._bind_pressure_entry_controls()
+
         self.cd.set_master(self)
         if(I_O.cone_flip) : 
             self.cb_prox_left.select()
@@ -175,6 +176,71 @@ class RcSetupPage2App:
     def setup_ttk_styles(self):
         self.style = style = ttk.Style()      
        # style.configure("mylable.Labelframe",  font=("arial", 8))
+
+    @staticmethod
+    def _parse_float(s):
+        if s is None:
+            return None
+        try:
+            return float(str(s).strip())
+        except (TypeError, ValueError):
+            return None
+
+    def _bind_pressure_entry_controls(self):
+        pairs = (
+            (self.builder.get_object('bal_trgt_press_str_id'), self._apply_bal_target_from_entry),
+            (self.builder.get_object('clamp_trgt_press_str_id'), self._apply_clamp_target_from_entry),
+            (self.builder.get_object('bal_cal_ref_press_str'), self._apply_bal_ref_from_entry),
+            (self.builder.get_object('clamp_cal_ref_press_str'), self._apply_clamp_ref_from_entry),
+        )
+        for widget, handler in pairs:
+            widget.bind('<Return>', handler)
+            widget.bind('<KP_Enter>', handler)
+            widget.bind('<FocusOut>', handler)
+
+    def _apply_bal_target_from_entry(self, event=None):
+        v = self._parse_float(self.bal_trgt_press_str.get())
+        if v is None:
+            self.bal_target_press_call(self.v_bal_target_press.get())
+            return
+        psi = self.cv.cnvrt_press_units(v, self.cv.CurBalUnits, 'psi')
+        if psi is None:
+            self.bal_target_press_call(self.v_bal_target_press.get())
+            return
+        psi = max(0.0, min(150.0, round(psi * 10.0) / 10.0))
+        self.v_bal_target_press.set(psi)
+        self.bal_target_press_call(psi)
+
+    def _apply_clamp_target_from_entry(self, event=None):
+        v = self._parse_float(self.clamp_trgt_press_str.get())
+        if v is None:
+            self.clamp_target_press_call(self.v_clamp_target_press.get())
+            return
+        psi = self.cv.cnvrt_press_units(v, self.cv.CurClampUnits, 'psi')
+        if psi is None:
+            self.clamp_target_press_call(self.v_clamp_target_press.get())
+            return
+        psi = max(0.0, min(150.0, float(round(psi))))
+        self.v_clamp_target_press.set(psi)
+        self.clamp_target_press_call(psi)
+
+    def _apply_bal_ref_from_entry(self, event=None):
+        v = self._parse_float(self.bal_ref_press_str.get())
+        if v is None:
+            self.bal_ref_press_call(self.v_bal_ref_sldr.get())
+            return
+        v = max(9.0, min(150.0, round(v / 0.01) * 0.01))
+        self.v_bal_ref_sldr.set(v)
+        self.bal_ref_press_call(v)
+
+    def _apply_clamp_ref_from_entry(self, event=None):
+        v = self._parse_float(self.clamp_ref_press_str.get())
+        if v is None:
+            self.clamp_ref_press_call(self.v_clamp_ref_sldr.get())
+            return
+        v = max(9.0, min(150.0, round(v * 10.0) / 10.0))
+        self.v_clamp_ref_sldr.set(v)
+        self.clamp_ref_press_call(v)
 
     def callback_get_data(self):
         pass
