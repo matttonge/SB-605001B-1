@@ -396,8 +396,8 @@
                 <property name="textvariable">string:bal_trgt_press_str</property>
                 <property name="width">6</property>
                 <layout manager="place">
-                  <property name="anchor">ne</property>
-                  <property name="relx">0.57</property>
+                  <property name="anchor">center</property>
+                  <property name="relx">0.375</property>
                   <property name="rely">0.1</property>
                   <property name="x">0</property>
                   <property name="y">0</property>
@@ -758,8 +758,8 @@ Meter Value psi </property>
                 <property name="textvariable">string:clamp_trgt_press_str</property>
                 <property name="width">5</property>
                 <layout manager="place">
-                  <property name="anchor">ne</property>
-                  <property name="relx">0.42</property>
+                  <property name="anchor">center</property>
+                  <property name="relx">0.241</property>
                   <property name="rely">0.1</property>
                   <property name="x">0</property>
                   <property name="y">0</property>
