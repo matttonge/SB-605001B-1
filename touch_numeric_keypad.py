@@ -12,12 +12,13 @@ class TouchNumericKeypad(tk.Toplevel):
 
     def __init__(self, parent, string_var, on_exit=None):
         super().__init__(parent)
+        self._owner = parent.winfo_toplevel()
         self._string_var = string_var
         self._on_exit = on_exit
         self._closed = False
 
         self.title("Numeric entry")
-        self.transient(parent)
+        self.transient(self._owner)
         self.attributes("-topmost", True)
         self.resizable(False, False)
 
@@ -64,7 +65,7 @@ class TouchNumericKeypad(tk.Toplevel):
         self.bind("<Escape>", lambda e: self._exit())
 
         self.update_idletasks()
-        self._center_on_parent(parent)
+        self._center_on_parent(self._owner)
         self.after(10, self._take_grab)
 
     def _mk_btn(self, parent, text, row, col, command, font=None):
@@ -110,6 +111,15 @@ class TouchNumericKeypad(tk.Toplevel):
         self.geometry(f"+{x}+{y}")
 
     def _take_grab(self):
+        try:
+            # On Linux touchscreens, grabbing before visibility can lock input.
+            self.wait_visibility()
+        except tk.TclError:
+            pass
+        try:
+            self.lift()
+        except tk.TclError:
+            pass
         try:
             self.grab_set()
         except tk.TclError:
