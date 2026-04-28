@@ -9,6 +9,7 @@ from app_config import UI_SCREEN2_FILE
 from conversions import CONVERSIONS
 from serial_transfer import COM_DATA
 from io_ import I_O,json_cls
+from touch_numeric_keypad import TouchNumericKeypad
 
 
 PROJECT_PATH = pathlib.Path(__file__).parent
@@ -60,6 +61,8 @@ class RcSetupPage2App:
         self.clamp_ref_press_str = None
         self.v_clamp_cal_rb = None
         self.prox_left = 0
+        self._suppress_pressure_entry_focusout = False
+        self._numeric_keypad_win = None
         builder.import_variables(self,
                                  ['balloon_press_str',
                                   'cur_dia_mm_str',
@@ -161,6 +164,7 @@ class RcSetupPage2App:
         builder.connect_callbacks(self)
 
         self._bind_pressure_entry_controls()
+        self._bind_touch_numeric_keypad()
 
         self.cd.set_master(self)
         if(I_O.cone_flip) : 
@@ -198,7 +202,50 @@ class RcSetupPage2App:
             widget.bind('<KP_Enter>', handler)
             widget.bind('<FocusOut>', handler)
 
+    def _bind_touch_numeric_keypad(self):
+        triples = (
+            (self.builder.get_object('bal_trgt_press_str_id'), self.bal_trgt_press_str, self._apply_bal_target_from_entry),
+            (self.builder.get_object('clamp_trgt_press_str_id'), self.clamp_trgt_press_str, self._apply_clamp_target_from_entry),
+            (self.builder.get_object('bal_cal_ref_press_str'), self.bal_ref_press_str, self._apply_bal_ref_from_entry),
+            (self.builder.get_object('clamp_cal_ref_press_str'), self.clamp_ref_press_str, self._apply_clamp_ref_from_entry),
+        )
+        for widget, var, commit in triples:
+            widget.bind(
+                '<Button-1>',
+                lambda e, v=var, c=commit: self._on_pressure_entry_touch(e, v, c),
+                add='+',
+            )
+
+    def _on_pressure_entry_touch(self, event, string_var, commit_fn):
+        event.widget.focus_set()
+        self._open_touch_numeric_keypad(string_var, commit_fn)
+
+    def _open_touch_numeric_keypad(self, string_var, commit_fn):
+        if self._numeric_keypad_win is not None:
+            try:
+                if self._numeric_keypad_win.winfo_exists():
+                    self._numeric_keypad_win.close_modal()
+            except tk.TclError:
+                pass
+            self._numeric_keypad_win = None
+
+        self._suppress_pressure_entry_focusout = True
+
+        def on_exit():
+            self._suppress_pressure_entry_focusout = False
+            self._numeric_keypad_win = None
+            commit_fn()
+
+        try:
+            self._numeric_keypad_win = TouchNumericKeypad(self.mainwindow, string_var, on_exit=on_exit)
+        except tk.TclError:
+            self._suppress_pressure_entry_focusout = False
+            self._numeric_keypad_win = None
+            raise
+
     def _apply_bal_target_from_entry(self, event=None):
+        if self._suppress_pressure_entry_focusout:
+            return
         v = self._parse_float(self.bal_trgt_press_str.get())
         if v is None:
             self.bal_target_press_call(self.v_bal_target_press.get())
@@ -212,6 +259,8 @@ class RcSetupPage2App:
         self.bal_target_press_call(psi)
 
     def _apply_clamp_target_from_entry(self, event=None):
+        if self._suppress_pressure_entry_focusout:
+            return
         v = self._parse_float(self.clamp_trgt_press_str.get())
         if v is None:
             self.clamp_target_press_call(self.v_clamp_target_press.get())
@@ -225,6 +274,8 @@ class RcSetupPage2App:
         self.clamp_target_press_call(psi)
 
     def _apply_bal_ref_from_entry(self, event=None):
+        if self._suppress_pressure_entry_focusout:
+            return
         v = self._parse_float(self.bal_ref_press_str.get())
         if v is None:
             self.bal_ref_press_call(self.v_bal_ref_sldr.get())
@@ -234,6 +285,8 @@ class RcSetupPage2App:
         self.bal_ref_press_call(v)
 
     def _apply_clamp_ref_from_entry(self, event=None):
+        if self._suppress_pressure_entry_focusout:
+            return
         v = self._parse_float(self.clamp_ref_press_str.get())
         if v is None:
             self.clamp_ref_press_call(self.v_clamp_ref_sldr.get())
