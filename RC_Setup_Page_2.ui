@@ -391,7 +391,7 @@
               <object class="tk.Entry" id="bal_trgt_press_str_id" named="True">
                 <property name="exportselection">false</property>
                 <property name="font">{Arial} 24 {}</property>
-                <property name="justify">right</property>
+                <property name="justify">center</property>
                 <property name="relief">solid</property>
                 <property name="textvariable">string:bal_trgt_press_str</property>
                 <property name="width">6</property>
@@ -753,7 +753,7 @@ Meter Value psi </property>
               <object class="tk.Entry" id="clamp_trgt_press_str_id" named="True">
                 <property name="exportselection">false</property>
                 <property name="font">{Arial} 24 {}</property>
-                <property name="justify">right</property>
+                <property name="justify">center</property>
                 <property name="relief">solid</property>
                 <property name="textvariable">string:clamp_trgt_press_str</property>
                 <property name="width">5</property>
