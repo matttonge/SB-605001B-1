@@ -215,12 +215,7 @@ class RcSetupPage2App:
                 widget.configure(takefocus=1)
             except tk.TclError:
                 pass
-            widget.bind('<ButtonPress-1>', lambda e, v=var, c=commit: self._on_pressure_entry_touch(e, v, c), add='+')
             widget.bind('<ButtonRelease-1>', lambda e, v=var, c=commit: self._on_pressure_entry_touch(e, v, c), add='+')
-            widget.bind('<FocusIn>', lambda e, v=var, c=commit: self._on_pressure_entry_focus(e, v, c), add='+')
-
-    def _on_pressure_entry_focus(self, event, string_var, commit_fn):
-        self._on_pressure_entry_touch(event, string_var, commit_fn)
 
     def _on_pressure_entry_touch(self, event, string_var, commit_fn):
         try:
@@ -228,7 +223,6 @@ class RcSetupPage2App:
         except tk.TclError:
             pass
         self._open_touch_numeric_keypad(string_var, commit_fn)
-        return 'break'
 
     def _open_touch_numeric_keypad(self, string_var, commit_fn):
         if self._numeric_keypad_win is not None:
