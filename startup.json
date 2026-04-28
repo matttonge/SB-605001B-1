@@ -1,8 +1,8 @@
 {
-    "target_chuck_pressure": 131.98458,
-    "target_balloon_pressure": 145.48941,
+    "target_chuck_pressure": 58.7836,
+    "target_balloon_pressure": 29.3918,
     "cur_bal_units": "atm",
-    "cur_clamp_units": "bar",
+    "cur_clamp_units": "atm",
     "cur_dia_units": "mm",
     "cur_pos_units": "mm",
     "cone_flip": 1,
