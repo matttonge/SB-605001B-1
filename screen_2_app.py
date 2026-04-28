@@ -63,6 +63,7 @@ class RcSetupPage2App:
         self.prox_left = 0
         self._suppress_pressure_entry_focusout = False
         self._numeric_keypad_win = None
+        self._active_keypad_var = None
         builder.import_variables(self,
                                  ['balloon_press_str',
                                   'cur_dia_mm_str',
@@ -210,37 +211,54 @@ class RcSetupPage2App:
             (self.builder.get_object('clamp_cal_ref_press_str'), self.clamp_ref_press_str, self._apply_clamp_ref_from_entry),
         )
         for widget, var, commit in triples:
-            widget.bind(
-                '<Button-1>',
-                lambda e, v=var, c=commit: self._on_pressure_entry_touch(e, v, c),
-                add='+',
-            )
+            try:
+                widget.configure(takefocus=1)
+            except tk.TclError:
+                pass
+            widget.bind('<ButtonPress-1>', lambda e, v=var, c=commit: self._on_pressure_entry_touch(e, v, c), add='+')
+            widget.bind('<ButtonRelease-1>', lambda e, v=var, c=commit: self._on_pressure_entry_touch(e, v, c), add='+')
+            widget.bind('<FocusIn>', lambda e, v=var, c=commit: self._on_pressure_entry_focus(e, v, c), add='+')
+
+    def _on_pressure_entry_focus(self, event, string_var, commit_fn):
+        self._on_pressure_entry_touch(event, string_var, commit_fn)
 
     def _on_pressure_entry_touch(self, event, string_var, commit_fn):
-        event.widget.focus_set()
+        try:
+            event.widget.focus_set()
+        except tk.TclError:
+            pass
         self._open_touch_numeric_keypad(string_var, commit_fn)
+        return 'break'
 
     def _open_touch_numeric_keypad(self, string_var, commit_fn):
         if self._numeric_keypad_win is not None:
             try:
                 if self._numeric_keypad_win.winfo_exists():
+                    if self._active_keypad_var is string_var:
+                        self._numeric_keypad_win.lift()
+                        self._numeric_keypad_win.focus_force()
+                        return
                     self._numeric_keypad_win.close_modal()
             except tk.TclError:
                 pass
             self._numeric_keypad_win = None
+            self._active_keypad_var = None
 
         self._suppress_pressure_entry_focusout = True
 
         def on_exit():
             self._suppress_pressure_entry_focusout = False
             self._numeric_keypad_win = None
+            self._active_keypad_var = None
             commit_fn()
 
         try:
             self._numeric_keypad_win = TouchNumericKeypad(self.mainwindow, string_var, on_exit=on_exit)
+            self._active_keypad_var = string_var
         except tk.TclError:
             self._suppress_pressure_entry_focusout = False
             self._numeric_keypad_win = None
+            self._active_keypad_var = None
             raise
 
     def _apply_bal_target_from_entry(self, event=None):
