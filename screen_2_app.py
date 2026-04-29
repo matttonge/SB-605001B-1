@@ -64,6 +64,7 @@ class RcSetupPage2App:
         self._suppress_pressure_entry_focusout = False
         self._numeric_keypad_win = None
         self._active_keypad_var = None
+        self._last_keypad_open_ms = 0
         builder.import_variables(self,
                                  ['balloon_press_str',
                                   'cur_dia_mm_str',
@@ -210,10 +211,13 @@ class RcSetupPage2App:
             (self.builder.get_object('bal_cal_ref_press_str'), self.bal_ref_press_str, self._apply_bal_ref_from_entry),
             (self.builder.get_object('clamp_cal_ref_press_str'), self.clamp_ref_press_str, self._apply_clamp_ref_from_entry),
         )
-        # Linux touchscreens and some X11 configurations may emit non-left click
-        # button events for tap/press interactions. Bind multiple button releases
-        # so the numeric keypad opens consistently across Windows and Ubuntu.
-        open_events = ('<ButtonRelease-1>', '<ButtonRelease-2>', '<ButtonRelease-3>')
+        # Touch stacks differ by platform. Open on press/release and focus events
+        # so Ubuntu touchscreen taps trigger the keypad reliably.
+        open_events = (
+            '<Button-1>', '<Button-2>', '<Button-3>',
+            '<ButtonRelease-1>', '<ButtonRelease-2>', '<ButtonRelease-3>',
+            '<FocusIn>',
+        )
         for widget, var, commit in triples:
             try:
                 widget.configure(takefocus=1)
@@ -231,6 +235,10 @@ class RcSetupPage2App:
             event.widget.focus_set()
         except tk.TclError:
             pass
+        now_ms = int(time.time() * 1000)
+        if (now_ms - self._last_keypad_open_ms) < 150:
+            return
+        self._last_keypad_open_ms = now_ms
         self._open_touch_numeric_keypad(string_var, commit_fn)
 
     def _open_touch_numeric_keypad(self, string_var, commit_fn):
