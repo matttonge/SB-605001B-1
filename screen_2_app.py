@@ -65,6 +65,7 @@ class RcSetupPage2App:
         self._numeric_keypad_win = None
         self._active_keypad_var = None
         self._last_keypad_open_ms = 0
+        self._ignore_focus_open_until_ms = 0
         builder.import_variables(self,
                                  ['balloon_press_str',
                                   'cur_dia_mm_str',
@@ -211,12 +212,13 @@ class RcSetupPage2App:
             (self.builder.get_object('bal_cal_ref_press_str'), self.bal_ref_press_str, self._apply_bal_ref_from_entry),
             (self.builder.get_object('clamp_cal_ref_press_str'), self.clamp_ref_press_str, self._apply_clamp_ref_from_entry),
         )
-        # Touch stacks differ by platform. Bind broad button press/release events
-        # (without FocusIn) to avoid immediate reopen loops after keypad close.
+        # Touch stacks differ by platform. Bind broad button events plus FocusIn
+        # fallback, then guard FocusIn shortly after close to avoid reopen loops.
         open_events = (
             '<Button>', '<ButtonRelease>',
             '<Button-1>', '<Button-2>', '<Button-3>',
             '<ButtonRelease-1>', '<ButtonRelease-2>', '<ButtonRelease-3>',
+            '<FocusIn>',
         )
         for widget, var, commit in triples:
             try:
@@ -231,15 +233,22 @@ class RcSetupPage2App:
                 )
 
     def _on_pressure_entry_touch(self, event, string_var, commit_fn):
+        is_focus_event = str(getattr(event, 'type', '')) in ('9', 'FocusIn')
+        now_ms = int(time.time() * 1000)
+        if is_focus_event and now_ms < self._ignore_focus_open_until_ms:
+            return
+
         try:
             event.widget.focus_set()
         except tk.TclError:
             pass
-        now_ms = int(time.time() * 1000)
+
         if (now_ms - self._last_keypad_open_ms) < 150:
             return
         self._last_keypad_open_ms = now_ms
-        self._open_touch_numeric_keypad(string_var, commit_fn)
+        # Let Tk finish pointer/focus processing first; this reduces "double tap"
+        # behavior seen on some touchscreen stacks.
+        self.mainwindow.after_idle(lambda: self._open_touch_numeric_keypad(string_var, commit_fn))
 
     def _open_touch_numeric_keypad(self, string_var, commit_fn):
         if self._numeric_keypad_win is not None:
@@ -258,6 +267,7 @@ class RcSetupPage2App:
         self._suppress_pressure_entry_focusout = True
 
         def on_exit():
+            self._ignore_focus_open_until_ms = int(time.time() * 1000) + 500
             self._suppress_pressure_entry_focusout = False
             self._numeric_keypad_win = None
             self._active_keypad_var = None
