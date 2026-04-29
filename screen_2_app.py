@@ -211,12 +211,12 @@ class RcSetupPage2App:
             (self.builder.get_object('bal_cal_ref_press_str'), self.bal_ref_press_str, self._apply_bal_ref_from_entry),
             (self.builder.get_object('clamp_cal_ref_press_str'), self.clamp_ref_press_str, self._apply_clamp_ref_from_entry),
         )
-        # Touch stacks differ by platform. Open on press/release and focus events
-        # so Ubuntu touchscreen taps trigger the keypad reliably.
+        # Touch stacks differ by platform. Bind broad button press/release events
+        # (without FocusIn) to avoid immediate reopen loops after keypad close.
         open_events = (
+            '<Button>', '<ButtonRelease>',
             '<Button-1>', '<Button-2>', '<Button-3>',
             '<ButtonRelease-1>', '<ButtonRelease-2>', '<ButtonRelease-3>',
-            '<FocusIn>',
         )
         for widget, var, commit in triples:
             try:
