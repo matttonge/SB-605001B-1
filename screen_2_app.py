@@ -210,12 +210,21 @@ class RcSetupPage2App:
             (self.builder.get_object('bal_cal_ref_press_str'), self.bal_ref_press_str, self._apply_bal_ref_from_entry),
             (self.builder.get_object('clamp_cal_ref_press_str'), self.clamp_ref_press_str, self._apply_clamp_ref_from_entry),
         )
+        # Linux touchscreens and some X11 configurations may emit non-left click
+        # button events for tap/press interactions. Bind multiple button releases
+        # so the numeric keypad opens consistently across Windows and Ubuntu.
+        open_events = ('<ButtonRelease-1>', '<ButtonRelease-2>', '<ButtonRelease-3>')
         for widget, var, commit in triples:
             try:
                 widget.configure(takefocus=1)
             except tk.TclError:
                 pass
-            widget.bind('<ButtonRelease-1>', lambda e, v=var, c=commit: self._on_pressure_entry_touch(e, v, c), add='+')
+            for event_name in open_events:
+                widget.bind(
+                    event_name,
+                    lambda e, v=var, c=commit: self._on_pressure_entry_touch(e, v, c),
+                    add='+'
+                )
 
     def _on_pressure_entry_touch(self, event, string_var, commit_fn):
         try:
