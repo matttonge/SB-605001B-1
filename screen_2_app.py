@@ -5,11 +5,13 @@ import pathlib
 import pygubu
 import time
 import math
+import platform
 from app_config import UI_SCREEN2_FILE
 from conversions import CONVERSIONS
 from serial_transfer import COM_DATA
 from io_ import I_O,json_cls
 from touch_numeric_keypad import TouchNumericKeypad
+from inline_numeric_keypad import InlineNumericKeypad
 
 
 PROJECT_PATH = pathlib.Path(__file__).parent
@@ -74,6 +76,7 @@ class RcSetupPage2App:
         self._last_keypad_open_ms = 0
         self._ignore_focus_open_until_ms = 0
         self._debug_touch_keypad = True
+        self._keypad_cls = InlineNumericKeypad if platform.system() == "Linux" else TouchNumericKeypad
         builder.import_variables(self,
                                  ['balloon_press_str',
                                   'cur_dia_mm_str',
@@ -338,7 +341,7 @@ class RcSetupPage2App:
             commit_fn()
 
         try:
-            self._numeric_keypad_win = TouchNumericKeypad(self.mainwindow, string_var, on_exit=on_exit)
+            self._numeric_keypad_win = self._keypad_cls(self.mainwindow, string_var, on_exit=on_exit)
             self._active_keypad_var = string_var
             self._active_keypad_commit_fn = commit_fn
         except tk.TclError:
