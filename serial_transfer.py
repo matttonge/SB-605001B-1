@@ -120,7 +120,11 @@ class COM_DATA:
                                                 COM_DATA.enable_balloon_cal, COM_DATA.zero_balloon_pressure, COM_DATA.scale_balloon_pressure, COM_DATA.balloon_cal_button, COM_DATA.balloon_reference_pressure, 
                                                 COM_DATA.enable_chuck_cal, COM_DATA.zero_chuck_pressure, COM_DATA.scale_chuck_pressure, COM_DATA.chuck_cal_button, COM_DATA.chuck_reference_pressure,
                                                 COM_DATA.mode, COM_DATA.right_clamp, COM_DATA.left_clamp)
-        self.ser.write(buf)
+        try:
+            self.ser.write(buf)
+        except (serial.SerialException, OSError, TypeError) as exc:
+            print(f"[serial] write error: {exc}")
+            return
       #  print(COM_DATA.target_balloon_pressure)
       #  print(buf)
         if(COM_DATA.right_chuck==1):   # toggle commands 
@@ -146,17 +150,33 @@ class COM_DATA:
         #self.master.zero_SV()
         
       
-        while(True):
+        while self.serial_run:
           #  print(str(self.ser.in_waiting))
-        
-            if self.ser.in_waiting > 40:
-                self.ser.read_all()
+            try:
+                in_waiting = self.ser.in_waiting
+            except (serial.SerialException, OSError, TypeError) as exc:
+                # Seen on Linux when USB serial momentarily drops/invalidates.
+                print(f"[serial] in_waiting error: {exc}")
+                time.sleep(0.25)
+                continue
+
+            if in_waiting > 40:
+                try:
+                    self.ser.read_all()
+                except (serial.SerialException, OSError, TypeError) as exc:
+                    print(f"[serial] read_all error: {exc}")
+                    time.sleep(0.25)
+                    continue
                 
-            if self.ser.in_waiting == 40:
+            if in_waiting == 40:
                # print(self.ser.in_waiting) 
-        
-                buf = self.ser.read(40) 
-                ubuf=struct.unpack('ffbb13sbfbb10s',buf)    
+                try:
+                    buf = self.ser.read(40)
+                    ubuf = struct.unpack('ffbb13sbfbb10s', buf)
+                except (serial.SerialException, OSError, TypeError, struct.error) as exc:
+                    print(f"[serial] packet read/unpack error: {exc}")
+                    time.sleep(0.25)
+                    continue
                 COM_DATA.current_balloon_pressure   = ubuf[0]
                 COM_DATA.current_clamp_pressure     = ubuf[1]
                 COM_DATA.right_chuck_state          = ubuf[2]
