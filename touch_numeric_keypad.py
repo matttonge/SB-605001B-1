@@ -31,6 +31,7 @@ class TouchNumericKeypad(tk.Toplevel):
         self._string_var = string_var
         self._on_exit = on_exit
         self._closed = False
+        self._preview = None
         self._dbg("init begin")
 
         self.title("Numeric entry")
@@ -63,6 +64,7 @@ class TouchNumericKeypad(tk.Toplevel):
             padding=(8, 10),
         )
         preview.pack(fill=tk.X, pady=(0, 10))
+        self._preview = preview
 
         pad = ttk.Frame(outer)
         pad.pack()
@@ -216,6 +218,21 @@ class TouchNumericKeypad(tk.Toplevel):
     def close_modal(self):
         """Same as Exit: release grab, destroy, run commit callback."""
         self._exit()
+
+    def set_target(self, string_var, on_exit=None):
+        """Retarget this keypad to a different Entry/StringVar without recreating."""
+        self._string_var = string_var
+        if on_exit is not None:
+            self._on_exit = on_exit
+        if self._preview is not None:
+            try:
+                self._preview.configure(textvariable=string_var)
+            except tk.TclError:
+                pass
+        try:
+            self.lift(self._owner)
+        except tk.TclError:
+            pass
 
     def _exit(self):
         if self._closed:

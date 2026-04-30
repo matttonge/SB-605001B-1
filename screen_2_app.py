@@ -70,6 +70,7 @@ class RcSetupPage2App:
         self._suppress_pressure_entry_focusout = False
         self._numeric_keypad_win = None
         self._active_keypad_var = None
+        self._active_keypad_commit_fn = None
         self._last_keypad_open_ms = 0
         self._ignore_focus_open_until_ms = 0
         self._debug_touch_keypad = True
@@ -291,13 +292,38 @@ class RcSetupPage2App:
                         self._numeric_keypad_win.lift()
                         self._keypad_dbg("keypad already open for same field; lift only")
                         return
-                    self._keypad_dbg("closing existing keypad to switch field")
-                    self._numeric_keypad_win.close_modal()
+                    self._keypad_dbg("switching keypad target without recreate")
+
+                    # Commit the previous field before switching target.
+                    self._suppress_pressure_entry_focusout = False
+                    prev_commit = self._active_keypad_commit_fn
+                    if prev_commit is not None:
+                        try:
+                            prev_commit()
+                        except Exception as exc:
+                            self._keypad_dbg(f"previous commit raised: {exc}")
+
+                    self._suppress_pressure_entry_focusout = True
+
+                    def on_exit():
+                        self._keypad_dbg("keypad on_exit callback")
+                        self._ignore_focus_open_until_ms = int(time.time() * 1000) + 500
+                        self._suppress_pressure_entry_focusout = False
+                        self._numeric_keypad_win = None
+                        self._active_keypad_var = None
+                        self._active_keypad_commit_fn = None
+                        commit_fn()
+
+                    self._numeric_keypad_win.set_target(string_var, on_exit=on_exit)
+                    self._active_keypad_var = string_var
+                    self._active_keypad_commit_fn = commit_fn
+                    return
             except tk.TclError:
                 self._keypad_dbg("existing keypad access raised TclError")
                 pass
             self._numeric_keypad_win = None
             self._active_keypad_var = None
+            self._active_keypad_commit_fn = None
 
         self._suppress_pressure_entry_focusout = True
         self._keypad_dbg("opening keypad")
@@ -308,15 +334,18 @@ class RcSetupPage2App:
             self._suppress_pressure_entry_focusout = False
             self._numeric_keypad_win = None
             self._active_keypad_var = None
+            self._active_keypad_commit_fn = None
             commit_fn()
 
         try:
             self._numeric_keypad_win = TouchNumericKeypad(self.mainwindow, string_var, on_exit=on_exit)
             self._active_keypad_var = string_var
+            self._active_keypad_commit_fn = commit_fn
         except tk.TclError:
             self._suppress_pressure_entry_focusout = False
             self._numeric_keypad_win = None
             self._active_keypad_var = None
+            self._active_keypad_commit_fn = None
             raise
 
     def _apply_bal_target_from_entry(self, event=None):
