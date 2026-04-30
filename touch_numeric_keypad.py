@@ -152,14 +152,22 @@ class TouchNumericKeypad(tk.Toplevel):
             self.lift()
         except tk.TclError:
             pass
-        try:
-            self.grab_set()
-        except tk.TclError:
-            pass
-        try:
-            self.focus_force()
-        except tk.TclError:
-            pass
+        # On Raspberry Pi/X11 touch setups, modal grabs can lock pointer input
+        # after dialog close. Keep grab/focus-force only on Windows.
+        if sys.platform.startswith("win"):
+            try:
+                self.grab_set()
+            except tk.TclError:
+                pass
+            try:
+                self.focus_force()
+            except tk.TclError:
+                pass
+        else:
+            try:
+                self.focus_set()
+            except tk.TclError:
+                pass
 
     def _edit_value(self):
         return (self._string_var.get() or "").strip()
