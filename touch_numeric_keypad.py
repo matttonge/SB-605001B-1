@@ -11,6 +11,13 @@ class TouchNumericKeypad(tk.Toplevel):
     _ACT_FONT = ("Segoe UI", 18, "bold")
     _MIN_BTN = 72
 
+    def _dbg(self, msg):
+        try:
+            import time
+            print(f"[touch-keypad] {int(time.time()*1000)} {msg}")
+        except Exception:
+            pass
+
     def __init__(self, parent, string_var, on_exit=None):
         # Screen 2 is a borderless (overrideredirect) Toplevel. On Linux, a child
         # Toplevel of that window often never maps or stays invisible. Parent
@@ -24,6 +31,7 @@ class TouchNumericKeypad(tk.Toplevel):
         self._string_var = string_var
         self._on_exit = on_exit
         self._closed = False
+        self._dbg("init begin")
 
         self.title("Numeric entry")
         # transient(overrideredirect_parent) prevents some Linux WMs from ever
@@ -96,6 +104,10 @@ class TouchNumericKeypad(tk.Toplevel):
             self.lift(self._owner)
         except tk.TclError:
             pass
+        self.bind("<Unmap>", lambda e: self._dbg("event Unmap"))
+        self.bind("<Map>", lambda e: self._dbg("event Map"))
+        self.bind("<FocusOut>", lambda e: self._dbg("event FocusOut"))
+        self._dbg("init complete")
         self.after(10, self._take_grab)
 
     def _mk_btn(self, parent, text, row, col, command, font=None):
@@ -141,6 +153,7 @@ class TouchNumericKeypad(tk.Toplevel):
         self.geometry(f"+{x}+{y}")
 
     def _take_grab(self):
+        self._dbg("take_grab start")
         try:
             # wait_visibility can block indefinitely if the WM never delivers
             # VisibilityNotify (seen with some overrideredirect / touch setups).
@@ -170,6 +183,7 @@ class TouchNumericKeypad(tk.Toplevel):
                 self.focus_set()
             except tk.TclError:
                 pass
+        self._dbg("take_grab end")
 
     def _edit_value(self):
         return (self._string_var.get() or "").strip()
@@ -207,11 +221,13 @@ class TouchNumericKeypad(tk.Toplevel):
         if self._closed:
             return
         self._closed = True
+        self._dbg("exit begin")
         cb = self._on_exit
         try:
             self.grab_release()
         except tk.TclError:
             pass
         self.destroy()
+        self._dbg("exit destroyed")
         if cb:
             cb()

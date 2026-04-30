@@ -72,6 +72,7 @@ class RcSetupPage2App:
         self._active_keypad_var = None
         self._last_keypad_open_ms = 0
         self._ignore_focus_open_until_ms = 0
+        self._debug_touch_keypad = True
         builder.import_variables(self,
                                  ['balloon_press_str',
                                   'cur_dia_mm_str',
@@ -219,13 +220,8 @@ class RcSetupPage2App:
             (self.builder.get_object('bal_cal_ref_press_str'), self.bal_ref_press_str, self._apply_bal_ref_from_entry),
             (self.builder.get_object('clamp_cal_ref_press_str'), self.clamp_ref_press_str, self._apply_clamp_ref_from_entry),
         )
-        # Keep only explicit press/release button events to avoid FocusIn churn
-        # that can immediately map/unmap keypad windows on some Linux stacks.
-        open_events = (
-            '<ButtonPress-1>', '<ButtonPress-2>', '<ButtonPress-3>',
-            '<Button-1>', '<Button-2>', '<Button-3>',
-            '<ButtonRelease-1>', '<ButtonRelease-2>', '<ButtonRelease-3>',
-        )
+        # Use a single trigger event to avoid duplicate open/close churn from one tap.
+        open_events = ('<ButtonRelease-1>',)
         for widget, var, commit in triples:
             try:
                 widget.configure(takefocus=1)
@@ -237,6 +233,14 @@ class RcSetupPage2App:
                     lambda e, v=var, c=commit: self._on_pressure_entry_touch(e, v, c),
                     add='+'
                 )
+
+    def _keypad_dbg(self, msg):
+        if not self._debug_touch_keypad:
+            return
+        try:
+            print(f"[screen2-keypad] {int(time.time()*1000)} {msg}")
+        except Exception:
+            pass
 
     def _raise_pressure_entries_for_touch(self):
         """Later-placed siblings (e.g. vertical scales) can sit above entries and
@@ -259,7 +263,11 @@ class RcSetupPage2App:
 
     def _on_pressure_entry_touch(self, event, string_var, commit_fn):
         now_ms = int(time.time() * 1000)
+        self._keypad_dbg(
+            f"touch event={getattr(event, 'type', None)} widget={event.widget} dt={now_ms - self._last_keypad_open_ms}"
+        )
         if now_ms < self._ignore_focus_open_until_ms:
+            self._keypad_dbg("ignored touch due to close guard window")
             return
 
         try:
@@ -268,6 +276,7 @@ class RcSetupPage2App:
             pass
 
         if (now_ms - self._last_keypad_open_ms) < 150:
+            self._keypad_dbg("ignored touch due to debounce")
             return
         self._last_keypad_open_ms = now_ms
         # Let Tk finish pointer/focus processing first; this reduces "double tap"
@@ -280,17 +289,21 @@ class RcSetupPage2App:
                 if self._numeric_keypad_win.winfo_exists():
                     if self._active_keypad_var is string_var:
                         self._numeric_keypad_win.lift()
-                        self._numeric_keypad_win.focus_force()
+                        self._keypad_dbg("keypad already open for same field; lift only")
                         return
+                    self._keypad_dbg("closing existing keypad to switch field")
                     self._numeric_keypad_win.close_modal()
             except tk.TclError:
+                self._keypad_dbg("existing keypad access raised TclError")
                 pass
             self._numeric_keypad_win = None
             self._active_keypad_var = None
 
         self._suppress_pressure_entry_focusout = True
+        self._keypad_dbg("opening keypad")
 
         def on_exit():
+            self._keypad_dbg("keypad on_exit callback")
             self._ignore_focus_open_until_ms = int(time.time() * 1000) + 500
             self._suppress_pressure_entry_focusout = False
             self._numeric_keypad_win = None
