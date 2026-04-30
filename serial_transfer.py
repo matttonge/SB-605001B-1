@@ -135,9 +135,6 @@ class COM_DATA:
              COM_DATA.right_clamp=2 
         if(COM_DATA.left_clamp==1): 
             COM_DATA.left_clamp = 2
-       
-        if COM_DATA.balloon_cal_button==1:
-            print(COM_DATA.balloon_cal_button)
 
         COM_DATA.balloon_cal_button = 0
         COM_DATA.chuck_cal_button = 0

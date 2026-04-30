@@ -75,7 +75,6 @@ class RcSetupPage2App:
         self._active_keypad_commit_fn = None
         self._last_keypad_open_ms = 0
         self._ignore_focus_open_until_ms = 0
-        self._debug_touch_keypad = True
         self._keypad_cls = InlineNumericKeypad if platform.system() == "Linux" else TouchNumericKeypad
         builder.import_variables(self,
                                  ['balloon_press_str',
@@ -238,14 +237,6 @@ class RcSetupPage2App:
                     add='+'
                 )
 
-    def _keypad_dbg(self, msg):
-        if not self._debug_touch_keypad:
-            return
-        try:
-            print(f"[screen2-keypad] {int(time.time()*1000)} {msg}")
-        except Exception:
-            pass
-
     def _raise_pressure_entries_for_touch(self):
         """Later-placed siblings (e.g. vertical scales) can sit above entries and
         steal taps on Linux; raise entries so they receive touch and focus."""
@@ -267,11 +258,7 @@ class RcSetupPage2App:
 
     def _on_pressure_entry_touch(self, event, string_var, commit_fn):
         now_ms = int(time.time() * 1000)
-        self._keypad_dbg(
-            f"touch event={getattr(event, 'type', None)} widget={event.widget} dt={now_ms - self._last_keypad_open_ms}"
-        )
         if now_ms < self._ignore_focus_open_until_ms:
-            self._keypad_dbg("ignored touch due to close guard window")
             return
 
         try:
@@ -280,7 +267,6 @@ class RcSetupPage2App:
             pass
 
         if (now_ms - self._last_keypad_open_ms) < 150:
-            self._keypad_dbg("ignored touch due to debounce")
             return
         self._last_keypad_open_ms = now_ms
         # Let Tk finish pointer/focus processing first; this reduces "double tap"
@@ -293,9 +279,7 @@ class RcSetupPage2App:
                 if self._numeric_keypad_win.winfo_exists():
                     if self._active_keypad_var is string_var:
                         self._numeric_keypad_win.lift()
-                        self._keypad_dbg("keypad already open for same field; lift only")
                         return
-                    self._keypad_dbg("switching keypad target without recreate")
 
                     # Commit the previous field before switching target.
                     self._suppress_pressure_entry_focusout = False
@@ -303,13 +287,12 @@ class RcSetupPage2App:
                     if prev_commit is not None:
                         try:
                             prev_commit()
-                        except Exception as exc:
-                            self._keypad_dbg(f"previous commit raised: {exc}")
+                        except Exception:
+                            pass
 
                     self._suppress_pressure_entry_focusout = True
 
                     def on_exit():
-                        self._keypad_dbg("keypad on_exit callback")
                         self._ignore_focus_open_until_ms = int(time.time() * 1000) + 500
                         self._suppress_pressure_entry_focusout = False
                         self._numeric_keypad_win = None
@@ -322,17 +305,14 @@ class RcSetupPage2App:
                     self._active_keypad_commit_fn = commit_fn
                     return
             except tk.TclError:
-                self._keypad_dbg("existing keypad access raised TclError")
                 pass
             self._numeric_keypad_win = None
             self._active_keypad_var = None
             self._active_keypad_commit_fn = None
 
         self._suppress_pressure_entry_focusout = True
-        self._keypad_dbg("opening keypad")
 
         def on_exit():
-            self._keypad_dbg("keypad on_exit callback")
             self._ignore_focus_open_until_ms = int(time.time() * 1000) + 500
             self._suppress_pressure_entry_focusout = False
             self._numeric_keypad_win = None

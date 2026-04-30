@@ -133,7 +133,6 @@ class json_cls:
         """
         with open(str(PROJECT_PATH / STARTUP_JSON_NAME), 'r') as f:
             data = json.load(f)
-            print(data)
             I_O.cone_flip = data['cone_flip']
         return data
 
