@@ -408,6 +408,40 @@ Balloon</property>
           </object>
         </child>
         <child>
+          <object class="tk.Button" id="set_bal_target_btn" named="True">
+            <property name="command" type="command" cbtype="simple">callback_set_balloon_target</property>
+            <property name="font">{arial} 9 {}</property>
+            <property name="text" translatable="yes">Set Balloon
+Target</property>
+            <layout manager="place">
+              <property name="anchor">nw</property>
+              <property name="relheight">.07</property>
+              <property name="relwidth">.10</property>
+              <property name="relx">.17</property>
+              <property name="rely">.928</property>
+              <property name="x">0</property>
+              <property name="y">0</property>
+            </layout>
+          </object>
+        </child>
+        <child>
+          <object class="tk.Button" id="set_chuck_target_btn" named="True">
+            <property name="command" type="command" cbtype="simple">callback_set_chuck_target</property>
+            <property name="font">{arial} 9 {}</property>
+            <property name="text" translatable="yes">Set Chuck
+Target</property>
+            <layout manager="place">
+              <property name="anchor">nw</property>
+              <property name="relheight">.07</property>
+              <property name="relwidth">.10</property>
+              <property name="relx">.285</property>
+              <property name="rely">.928</property>
+              <property name="x">0</property>
+              <property name="y">0</property>
+            </layout>
+          </object>
+        </child>
+        <child>
           <object class="tk.Button" id="dist_chuck_btn" named="True">
             <property name="font">{arial} 9 {}</property>
             <property name="justify">left</property>

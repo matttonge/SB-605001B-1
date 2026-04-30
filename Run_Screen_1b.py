@@ -25,6 +25,8 @@ from run_auto import rs_auto
 
 from screen_2_app import RcSetupPage2App
 from io_ import I_O,json_cls
+from touch_numeric_keypad import TouchNumericKeypad
+from inline_numeric_keypad import InlineNumericKeypad
 
 
 
@@ -68,6 +70,9 @@ class RcPage1bApp:
         self.AUTO = rs_auto
         self.MANUAL = rs_manual
         self.selected_mode = None
+        self._target_keypad_win = None
+        self._target_keypad_var = None
+        self._target_keypad_apply = None
      
         #self.cd = COM_DATA(self)
         self.cd = my_cd
@@ -410,6 +415,83 @@ class RcPage1bApp:
 
     def btn_setup(self):
         setup_win = RcSetupPage2App(self.cd,self.cv,self,self.master)
+
+    @staticmethod
+    def _parse_float(s):
+        if s is None:
+            return None
+        try:
+            return float(str(s).strip())
+        except (TypeError, ValueError):
+            return None
+
+    def _target_keypad_class(self):
+        return InlineNumericKeypad if platform.system() == "Linux" else TouchNumericKeypad
+
+    def _format_target_display(self, target_kind):
+        if target_kind == "balloon":
+            v = self.cv.to_cur_bal_units(COM_DATA.target_balloon_pressure, "psi")
+            if self.cv.CurBalUnits == "psi":
+                return "{:3.1f} ".format(v)
+            return "{:2.1f} ".format(v)
+        v = self.cv.to_cur_clamp_units(COM_DATA.target_chuck_pressure, "psi")
+        if self.cv.CurClampUnits == "psi":
+            return "{:3.0f} ".format(v)
+        return "{:2.1f} ".format(v)
+
+    def _open_target_keypad(self, target_kind):
+        if self._target_keypad_var is None:
+            self._target_keypad_var = tk.StringVar(self.master)
+        self._target_keypad_var.set(self._format_target_display(target_kind))
+
+        if target_kind == "balloon":
+            apply_fn = self._apply_balloon_target_from_keypad
+        else:
+            apply_fn = self._apply_chuck_target_from_keypad
+        self._target_keypad_apply = apply_fn
+
+        def on_exit():
+            if self._target_keypad_apply is not None:
+                self._target_keypad_apply()
+            self._target_keypad_win = None
+            self._target_keypad_apply = None
+
+        if self._target_keypad_win is not None:
+            try:
+                if self._target_keypad_win.winfo_exists():
+                    self._target_keypad_win.set_target(self._target_keypad_var, on_exit=on_exit)
+                    self._target_keypad_win.lift()
+                    return
+            except tk.TclError:
+                pass
+            self._target_keypad_win = None
+
+        keypad_cls = self._target_keypad_class()
+        self._target_keypad_win = keypad_cls(self.SetupFrame, self._target_keypad_var, on_exit=on_exit)
+
+    def _apply_balloon_target_from_keypad(self):
+        v = self._parse_float(self._target_keypad_var.get())
+        if v is None:
+            return
+        psi = self.cv.cnvrt_press_units(v, self.cv.CurBalUnits, "psi")
+        if psi is None:
+            return
+        COM_DATA.target_balloon_pressure = max(0.0, min(150.0, round(psi * 10.0) / 10.0))
+
+    def _apply_chuck_target_from_keypad(self):
+        v = self._parse_float(self._target_keypad_var.get())
+        if v is None:
+            return
+        psi = self.cv.cnvrt_press_units(v, self.cv.CurClampUnits, "psi")
+        if psi is None:
+            return
+        COM_DATA.target_chuck_pressure = max(0.0, min(150.0, float(round(psi))))
+
+    def callback_set_balloon_target(self):
+        self._open_target_keypad("balloon")
+
+    def callback_set_chuck_target(self):
+        self._open_target_keypad("chuck")
 
 
 
