@@ -36,7 +36,9 @@ class TouchNumericKeypad(tk.Toplevel):
             except tk.TclError:
                 pass
         try:
-            self.attributes("-topmost", True)
+            # Some Linux/Pi window managers flash and immediately unmap topmost
+            # dialog windows. Keep topmost for Windows only.
+            self.attributes("-topmost", not sys.platform.startswith("linux"))
         except tk.TclError:
             pass
         self.resizable(False, False)

@@ -200,18 +200,6 @@ class RcSetupPage2App:
         except (TypeError, ValueError):
             return None
 
-    @staticmethod
-    def _event_is_focus_in(event):
-        """Tk FocusIn type is 9; Python 3.12+ may use tkinter.EventType."""
-        t = getattr(event, "type", None)
-        if t == 9:
-            return True
-        try:
-            return int(t) == 9
-        except (TypeError, ValueError):
-            pass
-        return getattr(t, "name", "") == "FocusIn"
-
     def _bind_pressure_entry_controls(self):
         pairs = (
             (self.builder.get_object('bal_trgt_press_str_id'), self._apply_bal_target_from_entry),
@@ -231,14 +219,12 @@ class RcSetupPage2App:
             (self.builder.get_object('bal_cal_ref_press_str'), self.bal_ref_press_str, self._apply_bal_ref_from_entry),
             (self.builder.get_object('clamp_cal_ref_press_str'), self.clamp_ref_press_str, self._apply_clamp_ref_from_entry),
         )
-        # Touch stacks differ by platform. Bind broad button events plus FocusIn
-        # fallback, then guard FocusIn shortly after close to avoid reopen loops.
+        # Keep only explicit press/release button events to avoid FocusIn churn
+        # that can immediately map/unmap keypad windows on some Linux stacks.
         open_events = (
-            '<Button>', '<ButtonRelease>',
-            '<ButtonPress>', '<ButtonPress-1>', '<ButtonPress-2>', '<ButtonPress-3>',
+            '<ButtonPress-1>', '<ButtonPress-2>', '<ButtonPress-3>',
             '<Button-1>', '<Button-2>', '<Button-3>',
             '<ButtonRelease-1>', '<ButtonRelease-2>', '<ButtonRelease-3>',
-            '<FocusIn>',
         )
         for widget, var, commit in triples:
             try:
@@ -272,9 +258,8 @@ class RcSetupPage2App:
                 pass
 
     def _on_pressure_entry_touch(self, event, string_var, commit_fn):
-        is_focus_event = self._event_is_focus_in(event)
         now_ms = int(time.time() * 1000)
-        if is_focus_event and now_ms < self._ignore_focus_open_until_ms:
+        if now_ms < self._ignore_focus_open_until_ms:
             return
 
         try:
