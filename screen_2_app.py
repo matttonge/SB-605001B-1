@@ -29,6 +29,12 @@ class RcSetupPage2App:
         builder.add_from_file(PROJECT_UI)
         # Main widget
         self.mainwindow = builder.get_object("SetupFrame", master)
+        # Match Screen 1: borderless Toplevel must accept focus or Linux touch
+        # often never delivers focus/clicks to children (UI had takefocus=false).
+        try:
+            self.mainwindow.configure(takefocus=True)
+        except tk.TclError:
+            pass
         
         self.balloon_press_str = None
         self.cur_dia_mm_str = None
@@ -168,6 +174,7 @@ class RcSetupPage2App:
 
         self._bind_pressure_entry_controls()
         self._bind_touch_numeric_keypad()
+        self._raise_pressure_entries_for_touch()
 
         self.cd.set_master(self)
         if(I_O.cone_flip) : 
@@ -228,6 +235,7 @@ class RcSetupPage2App:
         # fallback, then guard FocusIn shortly after close to avoid reopen loops.
         open_events = (
             '<Button>', '<ButtonRelease>',
+            '<ButtonPress>', '<ButtonPress-1>', '<ButtonPress-2>', '<ButtonPress-3>',
             '<Button-1>', '<Button-2>', '<Button-3>',
             '<ButtonRelease-1>', '<ButtonRelease-2>', '<ButtonRelease-3>',
             '<FocusIn>',
@@ -243,6 +251,25 @@ class RcSetupPage2App:
                     lambda e, v=var, c=commit: self._on_pressure_entry_touch(e, v, c),
                     add='+'
                 )
+
+    def _raise_pressure_entries_for_touch(self):
+        """Later-placed siblings (e.g. vertical scales) can sit above entries and
+        steal taps on Linux; raise entries so they receive touch and focus."""
+        for oid in (
+            'bal_trgt_press_str_id',
+            'clamp_trgt_press_str_id',
+            'bal_cal_ref_press_str',
+            'clamp_cal_ref_press_str',
+        ):
+            w = self.builder.get_object(oid)
+            try:
+                w.configure(takefocus=1)
+            except tk.TclError:
+                pass
+            try:
+                w.lift()
+            except tk.TclError:
+                pass
 
     def _on_pressure_entry_touch(self, event, string_var, commit_fn):
         is_focus_event = self._event_is_focus_in(event)

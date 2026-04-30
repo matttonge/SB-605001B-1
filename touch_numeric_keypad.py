@@ -26,10 +26,15 @@ class TouchNumericKeypad(tk.Toplevel):
         self._closed = False
 
         self.title("Numeric entry")
-        try:
-            self.transient(self._owner)
-        except tk.TclError:
+        # transient(overrideredirect_parent) prevents some Linux WMs from ever
+        # showing the dialog; Windows still benefits from grouping with Screen 2.
+        if sys.platform.startswith("linux"):
             pass
+        else:
+            try:
+                self.transient(self._owner)
+            except tk.TclError:
+                pass
         try:
             self.attributes("-topmost", True)
         except tk.TclError:
@@ -80,6 +85,11 @@ class TouchNumericKeypad(tk.Toplevel):
 
         self.update_idletasks()
         self._center_on_parent(self._owner)
+        try:
+            self.deiconify()
+            self.state('normal')
+        except tk.TclError:
+            pass
         try:
             self.lift(self._owner)
         except tk.TclError:

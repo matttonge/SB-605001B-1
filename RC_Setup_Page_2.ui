@@ -4,7 +4,7 @@
     <property name="height">600</property>
     <property name="overrideredirect">True</property>
     <property name="resizable">none</property>
-    <property name="takefocus">false</property>
+    <property name="takefocus">true</property>
     <property name="width">1024</property>
     <containerlayout manager="pack">
       <property name="anchor">ne</property>
