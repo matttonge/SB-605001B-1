@@ -1,4 +1,5 @@
 """Modal touch-friendly numeric keypad for tkinter (e.g. 10\" touchscreen)."""
+import sys
 import tkinter as tk
 from tkinter import ttk
 
@@ -11,15 +12,28 @@ class TouchNumericKeypad(tk.Toplevel):
     _MIN_BTN = 72
 
     def __init__(self, parent, string_var, on_exit=None):
-        super().__init__(parent)
-        self._owner = parent.winfo_toplevel()
+        # Screen 2 is a borderless (overrideredirect) Toplevel. On Linux, a child
+        # Toplevel of that window often never maps or stays invisible. Parent
+        # this dialog to the real Tk root and only use the setup window for
+        # placement/transient hints.
+        top = parent.winfo_toplevel()
+        root_master = getattr(top, "master", None)
+        master_w = root_master if root_master is not None else top
+        super().__init__(master_w)
+        self._owner = top
         self._string_var = string_var
         self._on_exit = on_exit
         self._closed = False
 
         self.title("Numeric entry")
-        self.transient(self._owner)
-        self.attributes("-topmost", True)
+        try:
+            self.transient(self._owner)
+        except tk.TclError:
+            pass
+        try:
+            self.attributes("-topmost", True)
+        except tk.TclError:
+            pass
         self.resizable(False, False)
 
         outer = ttk.Frame(self, padding=12)
@@ -66,6 +80,10 @@ class TouchNumericKeypad(tk.Toplevel):
 
         self.update_idletasks()
         self._center_on_parent(self._owner)
+        try:
+            self.lift(self._owner)
+        except tk.TclError:
+            pass
         self.after(10, self._take_grab)
 
     def _mk_btn(self, parent, text, row, col, command, font=None):
@@ -112,8 +130,12 @@ class TouchNumericKeypad(tk.Toplevel):
 
     def _take_grab(self):
         try:
-            # On Linux touchscreens, grabbing before visibility can lock input.
-            self.wait_visibility()
+            # wait_visibility can block indefinitely if the WM never delivers
+            # VisibilityNotify (seen with some overrideredirect / touch setups).
+            if sys.platform.startswith("win"):
+                self.wait_visibility()
+            else:
+                self.update_idletasks()
         except tk.TclError:
             pass
         try:

@@ -193,6 +193,18 @@ class RcSetupPage2App:
         except (TypeError, ValueError):
             return None
 
+    @staticmethod
+    def _event_is_focus_in(event):
+        """Tk FocusIn type is 9; Python 3.12+ may use tkinter.EventType."""
+        t = getattr(event, "type", None)
+        if t == 9:
+            return True
+        try:
+            return int(t) == 9
+        except (TypeError, ValueError):
+            pass
+        return getattr(t, "name", "") == "FocusIn"
+
     def _bind_pressure_entry_controls(self):
         pairs = (
             (self.builder.get_object('bal_trgt_press_str_id'), self._apply_bal_target_from_entry),
@@ -233,7 +245,7 @@ class RcSetupPage2App:
                 )
 
     def _on_pressure_entry_touch(self, event, string_var, commit_fn):
-        is_focus_event = str(getattr(event, 'type', '')) in ('9', 'FocusIn')
+        is_focus_event = self._event_is_focus_in(event)
         now_ms = int(time.time() * 1000)
         if is_focus_event and now_ms < self._ignore_focus_open_until_ms:
             return
