@@ -776,8 +776,10 @@ class RcPage1bApp:
 if __name__ == "__main__":
    
     root = tk.Tk()
-    if (platform.system()=="Windows"): 
-        root.iconify()   # app = RcSetupPage2App()
+    # This app uses borderless Toplevel windows for the UI. Keep the Tk root
+    # fully hidden on every platform so it cannot appear on another monitor and
+    # steal focus/grabs from touch popups.
+    root.withdraw()
   #  I_O.cone_flip = False
     cd = COM_DATA(root)
 
